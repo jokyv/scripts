@@ -303,7 +303,10 @@ def test_help_works_without_sops(tmp_path):
 @pytest.mark.parametrize(
     ("secrets", "expected"),
     [
-        ({"notes_path": "notes", "tasks_path": "tasks"}, ["notes", "tasks", "pics/wallpapers"]),
+        (
+            {"notes_path": "notes", "tasks_path": "tasks"},
+            ["notes", "tasks", "pics/wallpapers"],
+        ),
         ({}, ["pics/wallpapers"]),
     ],
 )

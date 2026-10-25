@@ -371,7 +371,10 @@ def commit_workflow(commit_message: str) -> bool:
     # Get the path to the git folder
     exit_code, stdout, stderr = run_command(["git", "rev-parse", "--show-toplevel"])
     if exit_code != 0:
-        display_message("error", f"Cannot locate git repository: {stderr.strip() or stdout.strip() or exit_code}")
+        display_message(
+            "error",
+            f"Cannot locate git repository: {stderr.strip() or stdout.strip() or exit_code}",
+        )
         return False
 
     dir_path = Path(stdout.strip())
@@ -396,7 +399,10 @@ def commit_workflow(commit_message: str) -> bool:
     display_message("info", "below is the current git status of the repo")
     exit_code, stdout, stderr = run_command(["git", "status", "-sb"], cwd=dir_path)
     if exit_code != 0:
-        display_message("error", f"git status failed in {dir_path}: {stderr.strip() or stdout.strip() or exit_code}")
+        display_message(
+            "error",
+            f"git status failed in {dir_path}: {stderr.strip() or stdout.strip() or exit_code}",
+        )
         return False
     console.print(stdout)
     return True
@@ -779,15 +785,30 @@ def main() -> None:
 
     parser.add_argument("-cw", "--commit_workflow", action="store_true", help="Execute commit workflow")
     parser.add_argument("-ac", "--auto_commit", action="store_true", help="Auto-commit configured paths")
-    parser.add_argument("--all", action="store_true", help="Include all repos under ~/projects with --auto_commit")
+    parser.add_argument(
+        "--all",
+        action="store_true",
+        help="Include all repos under ~/projects with --auto_commit",
+    )
     parser.add_argument("-cu", "--clean_up", action="store_true", help="Clean up ignored files")
-    parser.add_argument("-it", "--init_template", action="store_true", help="Initialize git repository with template")
+    parser.add_argument(
+        "-it",
+        "--init_template",
+        action="store_true",
+        help="Initialize git repository with template",
+    )
     parser.add_argument("-lg", "--log_graph", action="store_true", help="Display git log graph")
     parser.add_argument(
-        "-pld", "--pull_all_dirs", action="store_true", help="Pull all git repositories under ~/projects"
+        "-pld",
+        "--pull_all_dirs",
+        action="store_true",
+        help="Pull all git repositories under ~/projects",
     )
     parser.add_argument(
-        "-std", "--status_all_dirs", action="store_true", help="Check status of all git repositories under $HOME"
+        "-std",
+        "--status_all_dirs",
+        action="store_true",
+        help="Check status of all git repositories under $HOME",
     )
     parser.add_argument("--audit", action="store_true", help="Run git audit commands for current repo")
     parser.add_argument(

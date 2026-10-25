@@ -17,7 +17,13 @@ from pathlib import Path
 
 import tomllib
 from rich.console import Console
-from rich.progress import BarColumn, Progress, SpinnerColumn, TaskProgressColumn, TextColumn
+from rich.progress import (
+    BarColumn,
+    Progress,
+    SpinnerColumn,
+    TaskProgressColumn,
+    TextColumn,
+)
 from rich.table import Table
 
 if __package__:
@@ -251,7 +257,11 @@ def extract_nixpkgs_info(flake_path: Path) -> dict:
 
         if exit_code != 0:
             print(f"{CONFIG.colors['error']}Error getting flake metadata: {stderr}{CONFIG.colors['reset']}")
-            return {"branch": "nixos-unstable", "locked_rev": None, "last_modified": None}
+            return {
+                "branch": "nixos-unstable",
+                "locked_rev": None,
+                "last_modified": None,
+            }
 
         try:
             metadata = json.loads(stdout)
@@ -265,10 +275,18 @@ def extract_nixpkgs_info(flake_path: Path) -> dict:
             # Extract last modified timestamp
             last_modified = nixpkgs_lock.get("locked", {}).get("lastModified")
 
-            return {"branch": branch, "locked_rev": locked_rev, "last_modified": last_modified}
+            return {
+                "branch": branch,
+                "locked_rev": locked_rev,
+                "last_modified": last_modified,
+            }
 
         except (json.JSONDecodeError, KeyError):
-            return {"branch": "nixos-unstable", "locked_rev": None, "last_modified": None}
+            return {
+                "branch": "nixos-unstable",
+                "locked_rev": None,
+                "last_modified": None,
+            }
 
     finally:
         # Always return to original directory
@@ -739,7 +757,10 @@ def main(
         # Batch fetch latest versions
         progress.update(task, description="[cyan]Fetching latest versions...")
         latest_versions = get_batch_package_versions(
-            f"github:nixos/nixpkgs/{nixpkgs_info['branch']}", f"legacyPackages.{system}", packages, use_cache
+            f"github:nixos/nixpkgs/{nixpkgs_info['branch']}",
+            f"legacyPackages.{system}",
+            packages,
+            use_cache,
         )
         progress.advance(task)
 
@@ -818,12 +839,20 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Monitor package versions in main nixpkgs input")
     parser.add_argument("--flake", default=DEFAULT_FLAKE_PATH, help="Path to flake.nix")
     parser.add_argument("--pkgs", help="Path to freshness.toml config")
-    parser.add_argument("--updates-only", action="store_true", help="Only show packages with updates available")
+    parser.add_argument(
+        "--updates-only",
+        action="store_true",
+        help="Only show packages with updates available",
+    )
     parser.add_argument("--no-cache", action="store_true", help="Skip cache, force fresh lookups")
     parser.add_argument("--json", action="store_true", help="Output as JSON")
 
     args = parser.parse_args()
 
     main(
-        flake=args.flake, pkgs=args.pkgs, updates_only=args.updates_only, no_cache=args.no_cache, json_output=args.json
+        flake=args.flake,
+        pkgs=args.pkgs,
+        updates_only=args.updates_only,
+        no_cache=args.no_cache,
+        json_output=args.json,
     )

@@ -164,7 +164,11 @@ def change_wallpaper(wallpapers_dir: Path | None = None, notification_type: str 
 
 def run_loop(interval: int = DEFAULT_LOOP_INTERVAL) -> None:
     """Daemon loop: change wallpaper every interval seconds."""
-    display_message("info", f"Wallpaper daemon started, rotating every {interval} seconds", title="Wallpaper Loop")
+    display_message(
+        "info",
+        f"Wallpaper daemon started, rotating every {interval} seconds",
+        title="Wallpaper Loop",
+    )
     while True:
         time.sleep(interval)
         change_wallpaper(notification_type="auto")
@@ -248,7 +252,10 @@ def main() -> None:
         help=argparse.SUPPRESS,  # Internal use only
     )
     parser.add_argument(
-        "wallpapers_dir", nargs="?", default=None, help=f"Directory containing wallpapers (default: {WALLPAPERS_DIR})"
+        "wallpapers_dir",
+        nargs="?",
+        default=None,
+        help=f"Directory containing wallpapers (default: {WALLPAPERS_DIR})",
     )
 
     args = parser.parse_args()

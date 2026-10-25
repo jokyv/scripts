@@ -102,7 +102,12 @@ def confirm_ignore_changes() -> bool:
     """Ask user if they want to ignore uncommitted changes."""
     try:
         result = subprocess.run(
-            ["fuzzel", "--prompt", "Uncommitted changes exist! Shutdown anyway?", "--dmenu"],
+            [
+                "fuzzel",
+                "--prompt",
+                "Uncommitted changes exist! Shutdown anyway?",
+                "--dmenu",
+            ],
             input="Yes\nNo",
             text=True,
             capture_output=True,

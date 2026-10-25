@@ -32,7 +32,11 @@ def main() -> None:
         selection = slurp_result.stdout.strip()
 
         # Run grim with the selection and capture output
-        grim_process = subprocess.Popen(["grim", "-g", selection, "-"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        grim_process = subprocess.Popen(
+            ["grim", "-g", selection, "-"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
         # Wait a moment for grim to complete
         stdout, stderr = grim_process.communicate()
 

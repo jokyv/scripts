@@ -36,6 +36,13 @@ security = ["detect-secrets", "trufflehog"]
 
 # add deptry with `uv add --dev deptry`
 # run deptry with `uv run deptry .`
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.format]
+docstring-code-format = true
+docstring-code-line-length = 88
+
 [tool.deptry]
 exclude = ["archived_scripts/**", ".venv/**"]
 

@@ -63,7 +63,12 @@ file_handler.setLevel(logging.INFO)
 file_handler.setFormatter(MarkupStrippingFormatter("%(asctime)s - %(levelname)s - %(message)s"))
 
 # Configure both handlers (force replaces any old config)
-logging.basicConfig(level=logging.INFO, format="%(message)s", handlers=[console_handler, file_handler], force=True)
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(message)s",
+    handlers=[console_handler, file_handler],
+    force=True,
+)
 # Create logger instance
 logger = logging.getLogger("rich")
 # Add console instance

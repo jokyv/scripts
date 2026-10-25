@@ -142,7 +142,10 @@ def main() -> None:
             # Use execvp to replace the current process with the selected program
             os.execvp(program_path, [program_path])
         else:
-            print(f"Error: '{program_path}' is not executable or doesn't exist", file=sys.stderr)
+            print(
+                f"Error: '{program_path}' is not executable or doesn't exist",
+                file=sys.stderr,
+            )
             sys.exit(1)
 
     except KeyboardInterrupt:

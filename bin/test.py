@@ -769,11 +769,26 @@ def main() -> None:
     parser.add_argument("-cw", "--commit_workflow", action="store_true", help="Execute commit workflow")
     parser.add_argument("-ac", "--auto_commit", action="store_true", help="Auto-commit configured paths")
     parser.add_argument("-cu", "--clean_up", action="store_true", help="Clean up ignored files")
-    parser.add_argument("-it", "--init_template", action="store_true", help="Initialize git repository with template")
+    parser.add_argument(
+        "-it",
+        "--init_template",
+        action="store_true",
+        help="Initialize git repository with template",
+    )
     parser.add_argument("-lg", "--log_graph", action="store_true", help="Display git log graph")
     parser.add_argument("-pld", "--pull_all_dirs", action="store_true", help="Pull all git directories")
-    parser.add_argument("-pud", "--push_all_dirs", action="store_true", help="Push all git directories in repos")
-    parser.add_argument("-std", "--status_all_dirs", action="store_true", help="Check status of all git directories")
+    parser.add_argument(
+        "-pud",
+        "--push_all_dirs",
+        action="store_true",
+        help="Push all git directories in repos",
+    )
+    parser.add_argument(
+        "-std",
+        "--status_all_dirs",
+        action="store_true",
+        help="Check status of all git directories",
+    )
     parser.add_argument(
         "-crepo",
         "--create_push_gh_repo",
