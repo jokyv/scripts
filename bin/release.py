@@ -200,6 +200,12 @@ def main():
     # Ensure we're in the repository root
     change_to_repo_root()
 
+    staged = subprocess.run(
+        ["git", "diff", "--cached", "--name-only"], check=True, capture_output=True, text=True
+    ).stdout
+    if staged:
+        sys.exit(f"Release stopped: commit or unstage these staged files before retrying:\n{staged}")
+
     # 1. Show latest tag
     latest_tag = get_latest_tag()
     if latest_tag:
@@ -246,7 +252,7 @@ def main():
     # 8. Push tag + changelog
     print("⬆️  Pushing changes ...")
     run_cmd("git push")
-    run_cmd("git push --tags")
+    run_cmd(f"git push origin {version}")
 
     print(f"✅ Release {version} created successfully!")
 

@@ -13,9 +13,11 @@ Browser note: uses Brave --app= for clean app windows and native Wayland
 so launchers do not need an X11 DISPLAY environment variable.
 """
 
+import shutil
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import urlparse
 
 APP_DIR = Path.home() / ".local" / "share" / "applications"
 ICON_DIR = Path.home() / ".local" / "share" / "icons" / "hicolor" / "48x48" / "apps"
@@ -42,7 +44,8 @@ def _download_icon(name: str, icon_url: str) -> str:
 
     dest = ICON_DIR / f"{_desktop_id(name)}.png"
     try:
-        urllib.request.urlretrieve(icon_url, dest)
+        with urllib.request.urlopen(icon_url, timeout=5) as response, dest.open("wb") as icon:
+            shutil.copyfileobj(response, icon)
         if dest.stat().st_size > 100:
             return _desktop_id(name)
         dest.unlink(missing_ok=True)
@@ -59,25 +62,39 @@ def _update_db() -> None:
 
 
 def cmd_add(name: str, url: str, icon_url: str | None = None) -> None:
+    if any(char in name for char in "/\r\n"):
+        sys.exit("Invalid name: '/' and line breaks are not allowed.")
+    try:
+        parsed_url = urlparse(url)
+    except ValueError:
+        sys.exit("Invalid URL: use an HTTP or HTTPS URL without whitespace; encode spaces as %20.")
+    if parsed_url.scheme not in ("http", "https") or not parsed_url.netloc or any(c.isspace() for c in url):
+        sys.exit("Invalid URL: use an HTTP or HTTPS URL without whitespace; encode spaces as %20.")
+
     APP_DIR.mkdir(parents=True, exist_ok=True)
     ICON_DIR.mkdir(parents=True, exist_ok=True)
 
     # Auto-fetch favicon via Google if no icon URL given
     if icon_url is None:
-        from urllib.parse import urlparse
-
-        domain = urlparse(url).netloc
+        domain = parsed_url.netloc
         icon_url = _favicon_url(domain)
 
     icon = _download_icon(name, icon_url)
 
     desktop = _desktop_path(name)
+    exec_url = (
+        url.replace("%", "%%")
+        .replace("\\", "\\\\\\\\")
+        .replace('"', '\\\\"')
+        .replace("`", "\\\\`")
+        .replace("$", "\\\\$")
+    )
     desktop.write_text(
         f"""[Desktop Entry]
 Version=1.0
 Name={name}
 Comment={name} - Web App
-Exec={BROWSER} --ozone-platform=wayland --app={url}
+Exec={BROWSER} --ozone-platform=wayland "--app={exec_url}"
 Terminal=false
 Type=Application
 Icon={icon}
@@ -117,7 +134,9 @@ def cmd_list() -> None:
         lines = p.read_text().splitlines()
         name = next((l.split("=", 1)[1] for l in lines if l.startswith("Name=")), "?")
         exec_line = next((l.split("=", 1)[1] for l in lines if l.startswith("Exec=")), "")
-        url = exec_line.split("--app=", 1)[1] if "--app=" in exec_line else exec_line
+        url = (
+            exec_line.split("--app=", 1)[1].removesuffix('"').replace("%%", "%") if "--app=" in exec_line else exec_line
+        )
         print(f"{name:25s} {url}")
 
 
