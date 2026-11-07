@@ -95,6 +95,8 @@ scripts/
 
 `bin/test.py` is an older Git utility snapshot, **not** the pytest suite. I found no in-repository callers; check any personal aliases before deciding whether to archive or remove it. The actual tests live under `tests/`.
 
+`python -m nix_flake_health.main --json` writes the JSON result to stdout and progress and diagnostics to stderr, so stdout can be piped into a JSON parser. Missing flake or package configuration produces a nonzero exit status.
+
 ## 📋 Usage Examples
 
 ### Git Workflow Automation
@@ -124,6 +126,19 @@ Bulk discovery searches nested repositories under `~/projects`; worktrees and su
 Secret-backed paths are loaded only for configured auto-commit (`git_util -ac` without `--all`): `notes_path`, `tasks_path`, then `~/pics/wallpapers`, as before. Help, audit, discovery-based bulk commands, and current-repository commands do not invoke SOPS. `git_util -ac --all` uses discovered repositories without loading these configured paths.
 
 Both `-ac` and `-cw` stop a repository's command chain if `git add`, `git commit`, or `git push` fails and report the failed step with Git's error. Bulk auto-commit continues with remaining repositories and summarizes each outcome. Exit status is 1 if any repository fails (including a missing configured path or failed Git status check), otherwise 0; oversized repositories remain skips in bulk mode. A failed push leaves the local commit intact; resolve the error and push it manually. `-cw` also exits 1 when its safety checks prevent the commit.
+
+### Bash directory helpers
+
+Source the helpers in your current Bash shell (or add the first line to `~/.bashrc`):
+
+```bash
+source ~/scripts/bin/bash_util.sh
+cd_with_eza "directory"  # Change directory and show its contents with eza
+mkd "new directory"      # Create a directory and change into it
+source ~/.bash_profile   # Reload the profile in the current shell
+```
+
+These operations must run in the current shell; the former `linux_util.py` options for sourcing the profile and changing directories have been removed. The `sb` and `cdd` aliases in the accompanying Bash configurations provide shortcuts for sourcing the profile and running `cd_with_eza`.
 
 ### File Management
 
@@ -181,6 +196,8 @@ This project uses modern Python tooling:
 GitHub Actions runs the test suite, dependency analysis, Python formatting checks, focused lint checks for the Nix version module, and a CLI help smoke test. The broader repository-wide Ruff lint and Bandit scans still report existing findings and are not CI gates yet.
 
 ### Running Tests and Checks
+
+For the repository validation gate, install the development and lint dependencies once with `uv sync --locked --group dev --group lint`, then run `./check` from any directory. It runs tests, non-mutating Python formatting checks, and Ruff's configured lint rules over `bin/`, `tests/`, and `nix_flake_health/`, without syncing dependencies or changing tracked files. No additional lint exclusions are applied.
 
 ```bash
 # Run tests

@@ -13,72 +13,6 @@ import requests
 # -----------------------------------------------
 
 
-# TODO: this probably does not work in python
-def source_bash_profile():
-    """
-    Source the user's .bash_profile and update environment variables.
-
-    Clears the terminal, sources ~/.bash_profile, and updates Python's environment
-    with the variables from the bash session.
-
-    Note
-    ----
-    This may not work as expected in Python due to subprocess isolation.
-    """
-    # Clear the terminal
-    subprocess.run(["clear"], shell=True)
-    print("-- terminal cleared")
-
-    # Get the path to the user's home directory
-    home_dir = os.path.expanduser("~")
-    bash_profile_path = os.path.join(home_dir, ".bash_profile")
-
-    if os.path.exists(bash_profile_path):
-        print(f"Sourcing {bash_profile_path}")
-
-        # Create a new Bash session, source the .bash_profile, and run 'env'
-        # to get all environment variables
-        process = subprocess.Popen(
-            ["bash", "-c", f"source {bash_profile_path} && env"],
-            stdout=subprocess.PIPE,
-            universal_newlines=True,
-        )
-
-        # Capture the output
-        output, _ = process.communicate()
-
-        # Update Python's environment with the variables from Bash
-        for line in output.split("\n"):
-            if "=" in line:
-                key, value = line.split("=", 1)
-                os.environ[key] = value
-
-        print("Bash profile sourced successfully")
-    else:
-        print(f"{bash_profile_path} does not exist")
-
-
-# TODO: this probably does not work in python
-def cd_with_eza(directory):
-    """
-    Change directory and display contents with eza tree view.
-
-    Parameters
-    ----------
-    directory : str
-        Path to the directory to change to
-
-    Note
-    ----
-    This may not work as expected in Python due to subprocess isolation.
-    """
-    try:
-        os.chdir(directory)
-        subprocess.run(["eza", "-hT", "--tree", "--level=2", "--sort=ext"])
-    except Exception as e:
-        print(f"Error: {e}", file=sys.stderr)
-
-
 def check_driver():
     """
     Check NVMe drive health using smartctl.
@@ -187,30 +121,6 @@ def ip_address(ip=""):
         print(f"An error occurred: {e}")
 
 
-# TODO: that is NOT working
-# it creates the directory but doesnt switch to it
-def mkd(directory):
-    """
-    Create a directory and change to it.
-
-    Parameters
-    ----------
-    directory : str
-        Path of the directory to create
-
-    Note
-    ----
-    Directory is created but changing to it may not work as expected in Python
-    due to subprocess isolation.
-    """
-    try:
-        os.makedirs(directory, exist_ok=True)  # Create the directory if it doesn't exist
-        os.chdir(directory)  # Change to the newly created directory
-        print(f"Changed directory to: {os.getcwd()}")
-    except Exception as e:
-        print(f"An error occurred: {e}")
-
-
 def hours_since_last_commit():
     """
     Calculate and display hours since the last git commit.
@@ -239,19 +149,13 @@ def hours_since_last_commit():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(prog="Linux Utility", description="Utility CLI for Linux custom commands")
-    parser.add_argument("-sb", "--source_bash_profile", action="store_true")
-    parser.add_argument("-cdd", "--cd_with_eza", action="store_true")
     parser.add_argument("-hlc", "--hours_since_last_commit", action="store_true")
     parser.add_argument("-with", "--weather", action="store_true")
     parser.add_argument("-wd", "--weather_detailed", action="store_true")
     parser.add_argument("-wc", "--weather_cities", action="store_true")
 
     args = parser.parse_args()
-    if args.source_bash_profile:
-        source_bash_profile()
-    elif args.cd_with_eza:
-        cd_with_eza()
-    elif args.hours_since_last_commit:
+    if args.hours_since_last_commit:
         hours_since_last_commit()
     elif args.weather:
         weather()

@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -u
+cd -- "$(dirname -- "$0")" || exit 1
+
+run_check() {
+  local label=$1 status
+  shift
+  printf '\n==> %s\n' "$label"
+  "$@" && return 0
+  status=$?
+  printf 'FAILED: %s (exit %s)\n' "$label" "$status" >&2
+  return "$status"
+}
+
+run_check "Tests" uv run --locked --no-sync pytest -q || exit $?
+run_check "Python formatting" uv run --locked --no-sync ruff format --check bin/ tests/ nix_flake_health/ || exit $?
+run_check "Python lint" uv run --locked --no-sync ruff check bin/ tests/ nix_flake_health/ || exit $?
+printf '\nAll checks passed.\n'

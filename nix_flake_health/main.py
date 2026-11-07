@@ -11,6 +11,8 @@ import argparse
 import json
 import os
 import subprocess
+import sys
+from contextlib import nullcontext, redirect_stdout
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -644,7 +646,8 @@ def main(
     updates_only: bool = False,
     no_cache: bool = False,
     json_output: bool = False,
-) -> None:
+    json_stream=None,
+) -> int:
     """
     Monitor package versions in main nixpkgs input.
 
@@ -678,7 +681,7 @@ def main(
     if not flake_path.exists():
         print(f"{CONFIG.colors['error']}Error: flake.nix not found at {flake_path}{CONFIG.colors['reset']}")
         print(f"{CONFIG.colors['info']}Tried: {flake_path}{CONFIG.colors['reset']}")
-        return
+        return 1
 
     # Find and load packages config
     try:
@@ -687,11 +690,11 @@ def main(
         packages = load_packages(pkgs_config)
     except (FileNotFoundError, ValueError) as e:
         print(f"{CONFIG.colors['error']}Error: {e}{CONFIG.colors['reset']}")
-        return
+        return 1
 
     if not packages:
         print(f"{CONFIG.colors['warning']}No packages found to check{CONFIG.colors['reset']}")
-        return
+        return 1
 
     # Detect current system architecture
     system = get_current_system()
@@ -801,8 +804,8 @@ def main(
     if json_output:
         # Add revision age to JSON output as well
         output_data = {"revision_age": revision_age_str, "packages": display_results}
-        print(json.dumps(output_data, indent=2))
-        return
+        print(json.dumps(output_data, indent=2), file=json_stream)
+        return 0
 
     # Display table using Rich
     print_table(display_results, revision_age_str)
@@ -834,6 +837,8 @@ def main(
             cache_hit_rate = (cache_hits / total_checks * 100) if total_checks > 0 else 0
             print(f"  • Cache: {cache_hits} hits, {cache_misses} misses ({cache_hit_rate:.0f}% hit rate)")
 
+    return 0
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Monitor package versions in main nixpkgs input")
@@ -849,10 +854,14 @@ if __name__ == "__main__":
 
     args = parser.parse_args()
 
-    main(
-        flake=args.flake,
-        pkgs=args.pkgs,
-        updates_only=args.updates_only,
-        no_cache=args.no_cache,
-        json_output=args.json,
-    )
+    json_stream = sys.stdout
+    with redirect_stdout(sys.stderr) if args.json else nullcontext():
+        exit_code = main(
+            flake=args.flake,
+            pkgs=args.pkgs,
+            updates_only=args.updates_only,
+            no_cache=args.no_cache,
+            json_output=args.json,
+            json_stream=json_stream,
+        )
+    sys.exit(exit_code)

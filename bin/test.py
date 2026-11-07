@@ -8,7 +8,6 @@ commits, status checks, and repository initialization.
 """
 
 import argparse
-import os
 import subprocess
 import sys
 from dataclasses import dataclass

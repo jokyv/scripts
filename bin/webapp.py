@@ -132,8 +132,8 @@ def cmd_list() -> None:
     print(f"{'----':25s} {'---'}")
     for p in entries:
         lines = p.read_text().splitlines()
-        name = next((l.split("=", 1)[1] for l in lines if l.startswith("Name=")), "?")
-        exec_line = next((l.split("=", 1)[1] for l in lines if l.startswith("Exec=")), "")
+        name = next((line.split("=", 1)[1] for line in lines if line.startswith("Name=")), "?")
+        exec_line = next((line.split("=", 1)[1] for line in lines if line.startswith("Exec=")), "")
         url = (
             exec_line.split("--app=", 1)[1].removesuffix('"').replace("%%", "%") if "--app=" in exec_line else exec_line
         )
