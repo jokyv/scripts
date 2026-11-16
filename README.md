@@ -197,8 +197,6 @@ GitHub Actions runs the test suite, dependency analysis, Python formatting check
 
 ### Running Tests and Checks
 
-For the repository validation gate, install the development and lint dependencies once with `uv sync --locked --group dev --group lint`, then run `./check` from any directory. It runs tests, non-mutating Python formatting checks, and Ruff's configured lint rules over `bin/`, `tests/`, and `nix_flake_health/`, without syncing dependencies or changing tracked files. No additional lint exclusions are applied.
-
 ```bash
 # Run tests
 uv run --group dev pytest -q
