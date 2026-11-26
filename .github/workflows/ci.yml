@@ -27,8 +27,8 @@ jobs:
         run: uv run --locked --group dev pytest -q
       - name: Check dependencies
         run: uv run --locked --group lint deptry .
-      - name: Lint version checks
-        run: uv run --locked --group lint ruff check nix_flake_health/versions.py tests/test_nix_flake_health.py
+      - name: Lint Python code
+        run: uv run --locked --group lint ruff check bin/ tests/ nix_flake_health/
       - name: Check Python formatting
         run: uv run --locked --group lint ruff format --check bin/ tests/ nix_flake_health/
       - name: Check Nix utility CLI

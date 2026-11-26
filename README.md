@@ -193,7 +193,7 @@ This project uses modern Python tooling:
 
 ### Continuous Integration
 
-GitHub Actions runs the test suite, dependency analysis, Python formatting checks, focused lint checks for the Nix version module, and a CLI help smoke test. The broader repository-wide Ruff lint and Bandit scans still report existing findings and are not CI gates yet.
+GitHub Actions runs the test suite, dependency analysis, Ruff lint and formatting checks, and a CLI help smoke test. Ruff checks the maintained Python code in `bin/`, `tests/`, and `nix_flake_health/`; archived scripts are out of scope. Bandit still reports existing findings and is not a CI gate.
 
 ### Running Tests and Checks
 
