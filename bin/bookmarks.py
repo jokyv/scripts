@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Script to manage and open browser bookmarks with fuzzel selection."""
+"""Open Firefox or Brave bookmarks using the Noctalia picker."""
 
 import argparse
 import json
@@ -7,10 +7,9 @@ import sqlite3
 import subprocess
 import sys
 from pathlib import Path
-from typing import List, Tuple, Union
 
 
-def get_browser_bookmarks(browser: str) -> Union[List[Tuple[str, str]], List[str]]:
+def get_browser_bookmarks(browser: str) -> list[tuple[str, str]]:
     """
     Extract bookmarks from the specified browser.
 
@@ -120,41 +119,20 @@ def get_browser_bookmarks(browser: str) -> Union[List[Tuple[str, str]], List[str
         raise ValueError(f"Unsupported browser: {browser}")
 
 
-def show_bookmarks_with_fuzzel(bookmarks: Union[List[Tuple[str, str]], List[str]], browser: str) -> str:
-    """
-    Display bookmarks using fuzzel and return selected URL.
-
-    Args:
-        bookmarks: Bookmarks data structure specific to the browser
-        browser: Browser type to format output appropriately
-    """
-    # Format as "bookmark name - URL" for better readability
-    input_text = "\n".join(f"{title} - {url}" for title, url in bookmarks)
-
-    try:
-        result = subprocess.run(
-            [
-                "fuzzel",
-                "-d",
-                "-p",
-                f"Select a {browser.capitalize()} bookmark: ",
-                "-w",
-                "75",
-                "-l",
-                "15",
-            ],
-            input=input_text,
-            text=True,
-            capture_output=True,
-            check=True,
-        )
-        selected = result.stdout.strip()
-        # Extract URL from "bookmark name - URL" format
-        if selected and " - " in selected:
-            selected = selected.split(" - ")[1]
-        return selected
-    except subprocess.CalledProcessError:
+def show_bookmarks_with_noctalia(bookmarks: list[tuple[str, str]], browser: str) -> str:
+    """Display bookmarks in Noctalia and return the selected URL."""
+    choices = {f"{' '.join(title.splitlines())} - {url}": url for title, url in bookmarks}
+    if not choices:
         return ""
+
+    result = subprocess.run(
+        ["noctalia", "dmenu", "--prompt", f"Select a {browser.capitalize()} bookmark:"],
+        input="\n".join(choices) + "\n",
+        text=True,
+        stdout=subprocess.PIPE,
+        check=False,
+    )
+    return choices.get(result.stdout.rstrip("\n"), "") if result.returncode == 0 else ""
 
 
 def open_url_in_browser(url: str, browser: str) -> None:
@@ -165,7 +143,7 @@ def open_url_in_browser(url: str, browser: str) -> None:
 
 def main() -> None:
     """Main function to handle browser bookmark selection."""
-    parser = argparse.ArgumentParser(description="Open browser bookmarks with fuzzel")
+    parser = argparse.ArgumentParser(description="Open browser bookmarks with Noctalia")
     parser.add_argument(
         "-b",
         "--browser",
@@ -194,7 +172,7 @@ def main() -> None:
 
     try:
         bookmarks = get_browser_bookmarks(args.browser)
-        selected_url = show_bookmarks_with_fuzzel(bookmarks, args.browser)
+        selected_url = show_bookmarks_with_noctalia(bookmarks, args.browser)
 
         if selected_url:
             open_url_in_browser(selected_url, args.browser)

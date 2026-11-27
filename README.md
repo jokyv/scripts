@@ -70,19 +70,13 @@ scripts/
 | `bin/git_util`                          | Recommended Git CLI launcher; runs `bin/git_util.py` in the locked uv environment. |
 | `bin/git_util.py`                       | Implements Git workflows; invoke through `bin/git_util` rather than directly.      |
 | `bin/fzf_util.py`                       | Fuzzy file search, move, copy, and trash workflows.                                |
-| `bin/script_launcher.py`                | Find and launch executable programs with FZF.                                      |
-| `bin/bookmarks.py`                      | Search and open browser bookmarks.                                                 |
+| `bin/bookmarks.py`                      | Search Firefox or Brave bookmarks in Noctalia (`--brave` for Brave).               |
 | `bin/define_word.py`                    | Look up a word from the clipboard or command line.                                 |
-| `bin/dfn.py`                            | Generate date-formatted filenames.                                                 |
 | `bin/webapp.py`                         | Create, list, and remove Brave web-app launchers.                                  |
 | `bin/linux_util.py`                     | Linux system, process, network, and weather utilities.                             |
 | `bin/clip_hist.py`                      | Wayland clipboard-history actions.                                                 |
 | `bin/my_logout.py`                      | Session logout/shutdown actions with Git safety checks.                            |
 | `bin/take_screenshot.py`                | Capture a selected screen region.                                                  |
-| `bin/update_wall.py`                    | Change wallpapers and manage the rotation loop.                                    |
-| `bin/update_grub.sh`                    | Regenerate the GRUB configuration.                                                 |
-| `bin/git_commit_with_gemini.py`         | Generate a commit message from staged Git changes.                                 |
-| `bin/release.py`                        | Guide a tagged release and update the changelog.                                   |
 | `bin/git_crypt_init.sh`                 | Initialize encrypted Git repository support.                                       |
 | `bin/python_execute_script.py`          | Run a Python script only when a virtual environment is active.                     |
 | `bin/python_pip_update.py`              | Update Python packages in the active environment.                                  |
@@ -92,8 +86,6 @@ scripts/
 | `bin/messaging.py`                      | Shared Rich console output and logging helpers.                                    |
 | `bin/bash_util.sh`                      | Shared Bash utility functions.                                                     |
 | `nix_flake_health/main.py`              | Compare configured Nix package versions with nixpkgs; see `--help` for options.    |
-
-`bin/test.py` is an older Git utility snapshot, **not** the pytest suite. I found no in-repository callers; check any personal aliases before deciding whether to archive or remove it. The actual tests live under `tests/`.
 
 `python -m nix_flake_health.main --json` writes the JSON result to stdout and progress and diagnostics to stderr, so stdout can be piped into a JSON parser. Missing flake or package configuration produces a nonzero exit status.
 
